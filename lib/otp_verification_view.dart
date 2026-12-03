@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'driver_waiting_view.dart';
 import 'driver_home_view.dart';
+import 'package:sahabatku_driver/config/app_secrets.dart';
 
 class OTPVerificationView extends StatefulWidget {
   final String nomorHp;
@@ -125,7 +126,7 @@ class _OTPVerificationViewState extends State<OTPVerificationView> with TickerPr
         'created_at': FieldValue.serverTimestamp(),
       });
 
-      String tokenFonnte = "xcVFGag1b6kaakmjbofw"; 
+      String tokenFonnte = AppSecrets.fonnteToken;
       var request = http.MultipartRequest('POST', Uri.parse('https://api.fonnte.com/send'));
       
       String pesanWA = '*JANGAN BERIKAN KODE INI KEPADA SIAPAPUN!*\n\n'
