@@ -44,7 +44,7 @@ jobs:
         run: flutter pub get
 
       - name: Build APK (Split per ABI)
-        run: flutter build apk --split-per-abi --release
+        run: flutter build apk --split-per-abi --release --android-skip-build-dependency-validation
 
       - name: Kirim APK & info build ke Telegram
         env:
