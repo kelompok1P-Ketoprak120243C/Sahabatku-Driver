@@ -56,7 +56,17 @@ jobs:
           AUTHOR: ${{ github.actor }}
         run: |
           SHORT_SHA=$(echo "$COMMIT_SHA" | cut -c1-7)
-          CAPTION="🛵 *Sahabatku Driver Build*%0A%0A🔖 *Commit:* \`$SHORT_SHA\`%0A✍️ *Author:* $AUTHOR%0A📝 *Pesan:* $COMMIT_MSG%0A%0A📱 *Panduan Instalasi (Pilih Sesuai HP):*%0A• \`arm64-v8a\` → HP Android modern (64-bit) ✅%0A• \`armeabi-v7a\` → HP Android lama (32-bit)"
+          
+          CAPTION="🛵 *Sahabatku Driver Build*
+          
+          🔖 *Commit:* \`$SHORT_SHA\`
+          ✍️ *Author:* $AUTHOR
+          📝 *Pesan:* $COMMIT_MSG
+          
+          📱 *Panduan Instalasi (Pilih Sesuai HP):*
+          • \`arm64-v8a\` → HP Android modern (64-bit) ✅
+          • \`armeabi-v7a\` → HP Android lama (32-bit)
+          • \`x86_64\` → Emulator PC"
 
           for apk in build/app/outputs/flutter-apk/*.apk; do
             curl -s -F chat_id="$CHAT_ID" \
