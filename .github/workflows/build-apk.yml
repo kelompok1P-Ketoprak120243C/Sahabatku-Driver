@@ -1,0 +1,66 @@
+name: Build & Kirim APK Driver ke Telegram
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # Memungkinkan kamu nge-build manual dari GitHub
+
+jobs:
+  build-and-send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Buat file konfigurasi rahasia lokal dari GitHub Secrets
+        run: |
+          mkdir -p lib/config
+          
+          cat << 'EOF' > lib/config/app_secrets.dart
+          ${{ secrets.APP_SECRETS_DART }}
+          EOF
+          
+          cat << 'EOF' > lib/firebase_options.dart
+          ${{ secrets.FIREBASE_OPTIONS_DART }}
+          EOF
+          
+          cat << 'EOF' > android/app/google-services.json
+          ${{ secrets.GOOGLE_SERVICES_JSON }}
+          EOF
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK (Split per ABI)
+        run: flutter build apk --split-per-abi --release
+
+      - name: Kirim APK & info build ke Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          COMMIT_SHA: ${{ github.sha }}
+          AUTHOR: ${{ github.actor }}
+        run: |
+          SHORT_SHA=$(echo "$COMMIT_SHA" | cut -c1-7)
+          CAPTION="🛵 *Sahabatku Driver Build*%0A%0A🔖 *Commit:* \`$SHORT_SHA\`%0A✍️ *Author:* $AUTHOR%0A📝 *Pesan:* $COMMIT_MSG%0A%0A📱 *Panduan Instalasi (Pilih Sesuai HP):*%0A• \`arm64-v8a\` → HP Android modern (64-bit) ✅%0A• \`armeabi-v7a\` → HP Android lama (32-bit)"
+
+          for apk in build/app/outputs/flutter-apk/*.apk; do
+            curl -s -F chat_id="$CHAT_ID" \
+              -F document=@"$apk" \
+              -F caption="$CAPTION" \
+              -F parse_mode="Markdown" \
+              "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" > /dev/null
+          done
